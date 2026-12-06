@@ -1,0 +1,88 @@
+<UserControl x:Class="Stock.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Stock.Controls">
+    <UserControl.Resources>
+        <!-- Cartão clicável da tela inicial -->
+        <Style x:Key="AreaCard" TargetType="Button">
+            <Setter Property="Width" Value="376"/>
+            <Setter Property="Height" Value="296"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{StaticResource B.Surface}" BorderBrush="{StaticResource B.Border}"
+                                BorderThickness="1" CornerRadius="14" Padding="32" Effect="{StaticResource Shadow.Card}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#BFD3FB"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource B.Primary}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FBFCFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,40">
+            <TextBlock Text="O que você quer gerenciar?" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center"/>
+            <TextBlock Text="Escolha uma área para começar" FontSize="14" Foreground="{StaticResource B.TextSecondary}"
+                       HorizontalAlignment="Center" Margin="0,8,0,0"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,40,0,0">
+                <!-- Estoque -->
+                <Button Style="{StaticResource AreaCard}" Command="{Binding OpenProductsCommand}" Margin="0,0,32,0">
+                    <DockPanel LastChildFill="False">
+                        <Border DockPanel.Dock="Top" Width="60" Height="60" CornerRadius="12" HorizontalAlignment="Left"
+                                Background="{StaticResource B.PrimarySoft}">
+                            <c:Icon Data="{StaticResource Icon.Package}" Size="26" Foreground="{StaticResource B.Primary}" StrokeThickness="1.8"/>
+                        </Border>
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Abrir" FontWeight="SemiBold" Foreground="{StaticResource B.Primary}"/>
+                                <c:Icon Data="{StaticResource Icon.ArrowRight}" Size="14" Foreground="{StaticResource B.Primary}" Margin="5,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding ProductsInfo}" FontSize="12" Foreground="{StaticResource B.TextSecondary}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Text="Cadastre produtos, controle quantidades, preços e custos."
+                                   FontSize="13" Foreground="{StaticResource B.TextSecondary}" TextWrapping="Wrap" LineHeight="19"/>
+                        <TextBlock DockPanel.Dock="Bottom" Text="Estoque" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    </DockPanel>
+                </Button>
+
+                <!-- Pedidos -->
+                <Button Style="{StaticResource AreaCard}" Command="{Binding OpenOrdersCommand}">
+                    <DockPanel LastChildFill="False">
+                        <Border DockPanel.Dock="Top" Width="60" Height="60" CornerRadius="12" HorizontalAlignment="Left"
+                                Background="{StaticResource B.PrimarySoft}">
+                            <c:Icon Data="{StaticResource Icon.Clipboard}" Size="26" Foreground="{StaticResource B.Primary}" StrokeThickness="1.8"/>
+                        </Border>
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Abrir" FontWeight="SemiBold" Foreground="{StaticResource B.Primary}"/>
+                                <c:Icon Data="{StaticResource Icon.ArrowRight}" Size="14" Foreground="{StaticResource B.Primary}" Margin="5,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding OrdersInfo}" FontSize="12" Foreground="{StaticResource B.TextSecondary}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Text="Crie pedidos para seus clientes e acompanhe o valor total."
+                                   FontSize="13" Foreground="{StaticResource B.TextSecondary}" TextWrapping="Wrap" LineHeight="19"/>
+                        <TextBlock DockPanel.Dock="Bottom" Text="Pedidos" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    </DockPanel>
+                </Button>
+            </StackPanel>
+
+            <TextBlock Text="{Binding Version}" FontSize="12" Foreground="{StaticResource B.TextMuted}"
+                       HorizontalAlignment="Center" Margin="0,40,0,0"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

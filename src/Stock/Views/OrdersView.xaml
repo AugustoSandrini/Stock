@@ -1,0 +1,122 @@
+<UserControl x:Class="Stock.Views.OrdersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Stock.Controls">
+    <Grid MaxWidth="1180" Margin="44,40,44,32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <DockPanel Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox Style="{StaticResource SearchBox}" Width="280" Tag="Buscar pedido ou cliente..." Margin="0,0,12,0"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Style="{StaticResource Button.Primary}" Command="{Binding NewCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <c:Icon Data="{StaticResource Icon.Plus}" Size="15" Margin="0,0,7,0"/>
+                        <TextBlock Text="Novo pedido"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Pedidos" Style="{StaticResource Text.PageTitle}"/>
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Subtitle}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Tabela -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" VerticalAlignment="Top" Effect="{StaticResource Shadow.Card}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource Table.Header}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="0.8*"/>
+                            <ColumnDefinition Width="1.9*"/>
+                            <ColumnDefinition Width="2.8*"/>
+                            <ColumnDefinition Width="1.1*"/>
+                            <ColumnDefinition Width="1.1*"/>
+                            <ColumnDefinition Width="80"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="PEDIDO" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="1" Text="CLIENTE" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="2" Text="ITENS" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="3" Text="DATA" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="4" Text="TOTAL" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="5" Text="AÇÕES" Style="{StaticResource Text.ColumnHeader}" HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+
+                <ItemsControl Grid.Row="1" Style="{StaticResource Table.List}" ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Table.Row}" MinHeight="64">
+                                <Grid VerticalAlignment="Center">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="0.8*"/>
+                                        <ColumnDefinition Width="1.9*"/>
+                                        <ColumnDefinition Width="2.8*"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Style="{StaticResource Text.Cell}" Foreground="{StaticResource B.TextSecondary}"
+                                               FontWeight="Medium" Text="{Binding Code}"/>
+                                    <DockPanel Grid.Column="1" Margin="0,0,12,0">
+                                        <ContentControl Style="{StaticResource Avatar}" Content="{Binding Customer}" Margin="0,0,10,0"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Customer}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding CustomerContact}" FontSize="11.5" Foreground="{StaticResource B.TextSecondary}"
+                                                       TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                                       Visibility="{Binding CustomerContact, Converter={StaticResource VisibleWhen}}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Cell}" Foreground="{StaticResource B.TextSecondary}"
+                                               Text="{Binding ItemsSummary}" ToolTip="{Binding ItemsSummary}" Margin="0,0,16,0"/>
+                                    <TextBlock Grid.Column="3" Style="{StaticResource Text.Cell}" Foreground="{StaticResource B.TextSecondary}"
+                                               Text="{Binding Date, StringFormat=dd/MM/yyyy}"/>
+                                    <TextBlock Grid.Column="4" Style="{StaticResource Text.Cell}" FontWeight="SemiBold"
+                                               Text="{Binding ListTotal, StringFormat=C}"/>
+                                    <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Style="{StaticResource Button.Icon}" ToolTip="Editar" Margin="0,0,8,0"
+                                                Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <c:Icon Data="{StaticResource Icon.Pencil}" Size="15"/>
+                                        </Button>
+                                        <Button Style="{StaticResource Button.IconDanger}" ToolTip="Excluir"
+                                                Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <c:Icon Data="{StaticResource Icon.Trash}" Size="15"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Estados vazios -->
+                <StackPanel Grid.Row="1" Margin="0,56" HorizontalAlignment="Center"
+                            Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}">
+                    <Border Width="52" Height="52" CornerRadius="12" Background="{StaticResource B.PrimarySoft}">
+                        <c:Icon Data="{StaticResource Icon.Clipboard}" Size="24" Foreground="{StaticResource B.Primary}"/>
+                    </Border>
+                    <TextBlock Text="Nenhum pedido registrado" Style="{StaticResource EmptyState.Title}"/>
+                    <TextBlock Text="Clique em &quot;Novo pedido&quot; para criar o primeiro." Style="{StaticResource Text.Hint}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Margin="0,56" HorizontalAlignment="Center"
+                            Visibility="{Binding IsFilteredEmpty, Converter={StaticResource VisibleWhen}}">
+                    <TextBlock Text="Nenhum pedido encontrado" Style="{StaticResource EmptyState.Title}"/>
+                    <TextBlock Text="Tente buscar por outro cliente, número ou produto." Style="{StaticResource Text.Hint}" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

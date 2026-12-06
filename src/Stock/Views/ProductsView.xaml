@@ -1,0 +1,123 @@
+<UserControl x:Class="Stock.Views.ProductsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:Stock.Controls">
+    <UserControl.Resources>
+        <!-- Mesmas colunas no cabeçalho e nas linhas -->
+        <Style x:Key="Cols" TargetType="Grid">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid MaxWidth="1180" Margin="44,40,44,32">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <DockPanel Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBox Style="{StaticResource SearchBox}" Width="280" Tag="Buscar produto..." Margin="0,0,12,0"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button Style="{StaticResource Button.Primary}" Command="{Binding NewCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <c:Icon Data="{StaticResource Icon.Plus}" Size="15" Margin="0,0,7,0"/>
+                        <TextBlock Text="Novo produto"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Produtos" Style="{StaticResource Text.PageTitle}"/>
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource Text.Subtitle}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Tabela -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" VerticalAlignment="Top" Effect="{StaticResource Shadow.Card}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource Table.Header}">
+                    <Grid Style="{StaticResource Cols}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*"/>
+                            <ColumnDefinition Width="1.1*"/>
+                            <ColumnDefinition Width="1.2*"/>
+                            <ColumnDefinition Width="1.1*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                            <ColumnDefinition Width="80"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="PRODUTO" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="1" Text="QUANTIDADE" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="2" Text="PREÇO UNIT." Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="3" Text="CUSTO" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="4" Text="STATUS" Style="{StaticResource Text.ColumnHeader}"/>
+                        <TextBlock Grid.Column="5" Text="AÇÕES" Style="{StaticResource Text.ColumnHeader}" HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+
+                <ItemsControl Grid.Row="1" Style="{StaticResource Table.List}" ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Table.Row}">
+                                <Grid Style="{StaticResource Cols}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="3*"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                        <ColumnDefinition Width="1.4*"/>
+                                        <ColumnDefinition Width="80"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <DockPanel>
+                                        <ContentControl Style="{StaticResource ProductThumb}" Content="{Binding Image}" Margin="0,0,14,0"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Sku}" FontSize="11.5" Foreground="{StaticResource B.TextSecondary}" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource Text.Cell}" Text="{Binding Quantity, StringFormat={}{0:N0} un.}"/>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource Text.Cell}" FontWeight="SemiBold" Text="{Binding Price, StringFormat=C}"/>
+                                    <TextBlock Grid.Column="3" Style="{StaticResource Text.Cell}" Foreground="{StaticResource B.TextSecondary}" Text="{Binding Cost, StringFormat=C}"/>
+                                    <ContentControl Grid.Column="4" Style="{StaticResource StatusBadge}" Content="{Binding Status}" HorizontalAlignment="Left"/>
+                                    <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Style="{StaticResource Button.Icon}" ToolTip="Editar" Margin="0,0,8,0"
+                                                Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <c:Icon Data="{StaticResource Icon.Pencil}" Size="15"/>
+                                        </Button>
+                                        <Button Style="{StaticResource Button.IconDanger}" ToolTip="Excluir"
+                                                Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <c:Icon Data="{StaticResource Icon.Trash}" Size="15"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Estados vazios -->
+                <StackPanel Grid.Row="1" Margin="0,56" HorizontalAlignment="Center"
+                            Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}">
+                    <Border Width="52" Height="52" CornerRadius="12" Background="{StaticResource B.PrimarySoft}">
+                        <c:Icon Data="{StaticResource Icon.Package}" Size="24" Foreground="{StaticResource B.Primary}"/>
+                    </Border>
+                    <TextBlock Text="Nenhum produto cadastrado" Style="{StaticResource EmptyState.Title}"/>
+                    <TextBlock Text="Clique em &quot;Novo produto&quot; para começar." Style="{StaticResource Text.Hint}" HorizontalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Margin="0,56" HorizontalAlignment="Center"
+                            Visibility="{Binding IsFilteredEmpty, Converter={StaticResource VisibleWhen}}">
+                    <TextBlock Text="Nenhum produto encontrado" Style="{StaticResource EmptyState.Title}"/>
+                    <TextBlock Text="Tente buscar por outro nome ou SKU." Style="{StaticResource Text.Hint}" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
